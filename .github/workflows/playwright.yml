@@ -1,0 +1,54 @@
+name: Playwright Tests
+
+# Run on every pull request targeting main (PR gating before merge),
+# and allow manual runs from the Actions tab.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel superseded runs on the same PR to save CI minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      CI: true
+      # Non-secret defaults for the public Demoblaze sandbox. Override via
+      # repository secrets/variables if you ever point this at a private env.
+      BASE_URL: ${{ vars.BASE_URL || 'https://www.demoblaze.com' }}
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME || 'magma_qa_demoblaze' }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'Password123!' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

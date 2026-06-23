@@ -1,0 +1,32 @@
+{
+  "name": "demoblaze-playwright-automation",
+  "version": "1.0.0",
+  "description": "End-to-end test automation for demoblaze.com using Playwright + JavaScript (Page Object Model, fixtures and .env config).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:auth": "playwright test --grep @auth",
+    "test:cart": "playwright test --grep @cart",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://www.demoblaze.com"
+  },
+  "keywords": [
+    "playwright",
+    "javascript",
+    "automation",
+    "e2e",
+    "pom",
+    "demoblaze"
+  ],
+  "author": "MagmaLabs QA",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "dotenv": "^16.4.5"
+  }
+}
